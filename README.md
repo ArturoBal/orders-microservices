@@ -143,7 +143,7 @@ Otro punto: `markOrderAsPaid` verifica que la orden no esté ya pagada antes de 
 ### Estructura del proyecto
 
 ```
-exam/
+orders-microservices/
 ├── docker-compose.yml          # Orquestación de todos los servicios
 ├── .env.template               # Variables de entorno (plantilla)
 ├── gateway-client/             # API Gateway (NestJS HTTP)
@@ -196,7 +196,7 @@ exam/
 
 ```bash
 git clone https://github.com/ArturoBal/orders-microservices
-cd exam
+cd orders-microservices
 ```
 
 #### 2. Crear los archivos de variables de entorno
