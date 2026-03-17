@@ -1,0 +1,56 @@
+services:
+
+  nats-server:
+    image: nats:latest
+    ports:
+      - "4222:4222"
+      - "8222:8222"
+  gateway-client:
+    build: ./gateway-client
+    ports:
+      - 3000:3000
+    volumes:
+      - ./gateway-client/src:/usr/src/app/src
+    command: yarn start:dev
+    environment:
+      - PORT=${GATEWAY_PORT}
+      - NATS_SERVERS=${NATS_SERVERS}
+    depends_on:
+      - nats-server
+
+  orders-service:
+    build: ./orders-service
+    volumes:
+      - ./orders-service/src:/usr/src/app/src
+    command: yarn start:dev
+    environment:
+      - PORT=${ORDERS_SERVICE_PORT}
+      - NATS_SERVERS=${NATS_SERVERS}
+      - DB_HOST=${ORDERS_DB_HOST}
+      - DB_PORT=${ORDERS_DB_PORT}
+      - DB_USERNAME=${ORDERS_DB_USER}
+      - DB_PASSWORD=${ORDERS_DB_PASSWORD}
+      - DB_NAME=${ORDERS_DB_NAME}
+    depends_on:
+      nats-server:
+        condition: service_started
+      orders-db:
+        condition: service_healthy
+
+  orders-db:
+    container_name: orders-database
+    image: postgres:14.3
+    restart: always
+    ports:
+      - "5432:5432"
+    environment:
+      - POSTGRES_PASSWORD=${ORDERS_DB_PASSWORD}
+      - POSTGRES_DB=${ORDERS_DB_NAME}
+    volumes:
+      - ./orders-service/db_data:/var/lib/postgresql/data
+      - ./orders-service/sql/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+    healthcheck:
+      test: [ "CMD-SHELL", "pg_isready -U postgres" ]
+      interval: 10s
+      timeout: 10s
+      retries: 5

@@ -1,0 +1,20 @@
+# Root env files
+.env
+.env.*
+!.env.example
+
+# OS / editor
+.DS_Store
+Thumbs.db
+
+# Global logs
+*.log
+
+# In case service-level ignores are bypassed
+**/node_modules
+**/dist
+**/build
+**/coverage
+
+# Service-specific ignores
+orders-service/db_data/
